@@ -1,7 +1,7 @@
 # Wasla Cryptographic Protocol Specification
 
-**Version 1.0 (draft), 26 December 2026**
-Author: Ahmed Bassiouny, Wasla (independent developer, Egypt) · support@waslachat.app
+**Version 1.0 (draft), 27 December 2026**\
+Author: Ahmed Bassiouny, Wasla (independent developer, Egypt) · support@waslachat.app\
 Licence: [CC BY 4.0](LICENSE). The code in this repository is under Apache-2.0.
 
 This document describes how Wasla Messenger (iPhone and Android) protects messages, files, calls and
