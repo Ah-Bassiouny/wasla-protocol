@@ -1,0 +1,24 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.waslacrypto'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.waslacrypto"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    consumerProguardFiles "consumer-rules.pro"
+  }
+}
+
+dependencies {
+  // Ed25519 in plain Java (CC0): signing, and checking where the platform has none (WaslaCryptoModule).
+  implementation 'net.i2p.crypto:eddsa:0.3.0'
+  // ML-KEM-768 and X25519 in plain Java for X-Wing (xwingEncap): only the lightweight classes are
+  // used, R8 keeps those. Pinned (Jan 2025).
+  implementation 'org.bouncycastle:bcprov-jdk18on:1.80'
+}

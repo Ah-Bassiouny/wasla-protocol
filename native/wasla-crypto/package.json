@@ -1,0 +1,7 @@
+{
+  "name": "wasla-crypto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wasla: fast AES-256-GCM for photos and voice notes stored on the phone",
+  "main": "index.js"
+}

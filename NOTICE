@@ -1,0 +1,10 @@
+Wasla protocol
+Copyright 2026 Ahmed Bassiouny
+
+Everything in this repository except spec/ is licensed under the Apache License, Version 2.0
+(LICENSE). The specification in spec/ is licensed under Creative Commons Attribution 4.0
+International (spec/LICENSE).
+
+It depends on tweetnacl (Unlicense), @noble/hashes, @noble/ciphers, @noble/post-quantum,
+@noble/curves, @scure/bip39 and base64-arraybuffer (MIT), each under its own licence; none of them
+is included in this repository.
