@@ -212,7 +212,7 @@ class WaslaCryptoModule : Module() {
       for (seq in 0 until n) {
         val head = header(k, p, seq, seq == n - 1)
         val from = seq * CHUNK
-        val cipher = Cipher.getInstance(STREAM_CIPHER)
+        val cipher = streamCipher()
         cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(nonce(head)))
         cipher.updateAAD(head)
         pieces.add(Base64.encodeToString(head + cipher.doFinal(data, from, minOf(CHUNK, data.size - from)), Base64.NO_WRAP))
@@ -238,7 +238,7 @@ class WaslaCryptoModule : Module() {
         val head = frame.copyOfRange(0, HEAD)
         // Its own header must say this place: the header is the nonce, so a moved piece would still open.
         require(head.contentEquals(header(head[2].toInt() and 0xff, p, seq, seq == n - 1))) { "Piece out of place" }
-        val cipher = Cipher.getInstance(STREAM_CIPHER)
+        val cipher = streamCipher()
         cipher.init(Cipher.DECRYPT_MODE, key, IvParameterSpec(nonce(head)))
         cipher.updateAAD(head)
         val plain = cipher.doFinal(frame, HEAD, frame.size - HEAD)
@@ -302,7 +302,17 @@ class WaslaCryptoModule : Module() {
       }
     }
     private const val TAG_BITS = 128
-    private const val STREAM_CIPHER = "ChaCha20-Poly1305"
+    // Android's provider (Conscrypt) names it "ChaCha20/Poly1305/NoPadding" from Android 9;
+    // "ChaCha20-Poly1305" is the JDK 11 alias, which only updated providers know: on Android 9
+    // the alias alone meant every file was encrypted in JavaScript.
+    private val STREAM_CIPHERS = arrayOf("ChaCha20/Poly1305/NoPadding", "ChaCha20-Poly1305")
+    private fun streamCipher(): Cipher {
+      var last: Exception? = null
+      for (name in STREAM_CIPHERS) {
+        try { return Cipher.getInstance(name) } catch (e: Exception) { last = e }
+      }
+      throw last ?: IllegalStateException("no ChaCha20-Poly1305")
+    }
     private const val CHUNK = 64 * 1024
     private const val HEAD = 9
     private const val MAX_FILE = 12 * 1024 * 1024

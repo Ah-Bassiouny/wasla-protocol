@@ -15,7 +15,7 @@ a list that says where each property is explained and what limits it, and the co
 cryptography is published here with test vectors.
 
 **Status: draft.** Nothing here has had an independent security audit yet. The code was copied from
-Wasla 1.5.0.
+Wasla 1.6.0.
 
 ## What is here
 

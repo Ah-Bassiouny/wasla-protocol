@@ -66,13 +66,24 @@ try {
 } catch {
   native = null;
 }
-const fast = () => (native && typeof native.streamSeal === 'function' && typeof native.streamOpen === 'function' ? native : null);
+// Android before 9 has no ChaCha20-Poly1305 at all: JavaScript at once, without a native
+// exception (and a fallback report) for every file.
+let oldAndroid = false;
+try {
+  const { Platform } = require('react-native');
+  oldAndroid = Platform?.OS === 'android' && Number(Platform.Version) < 28;
+} catch {
+  oldAndroid = false;
+}
+const fast = () => (!oldAndroid && native && typeof native.streamSeal === 'function' && typeof native.streamOpen === 'function' ? native : null);
 /** True when this build hashes and encrypts files natively. */
 export function fastAvailable() { return Boolean(fast()); }
+/** For the one start-up log line: 'native', 'old-android' (never tried there) or 'js' (no module in this build). */
+export function fileCipherMode() { return fast() ? 'native' : (oldAndroid ? 'old-android' : 'js'); }
 /**
  * Told once per run and kind when this build has the native cipher but fell back
- * to JavaScript (performance plan 3.7): the Swift half has never run on an iPhone,
- * and a failure there would only show as a slow phone. (kind, reason) — no content.
+ * to JavaScript: a failure
+ * would otherwise only show as a slow phone. (kind, reason) — no content.
  */
 let reportFallback = () => {};
 const reported = new Set();
@@ -81,6 +92,7 @@ function fellBack(kind, error) {
   if (reported.has(kind)) return;
   reported.add(kind);
   const reason = String(error?.message || error || 'unknown').slice(0, 80);
+  console.warn('[wasla] file cipher fell back to JavaScript (' + kind + '): ' + reason); // no content
   try { reportFallback(kind, reason); } catch { /* never in the way */ }
 }
 
